@@ -1,6 +1,6 @@
 # 第三方授權
 
-本專案自有程式採 [MIT](../LICENSE)；不重新授權第三方程式、字型或資料。以下對照以 `package-lock.json` 與本次全新 `npm ci` 的實際檔案為準。
+本專案自有程式採 [MITNC-1.0](../LICENSE)；不重新授權第三方程式、字型或資料。以下對照以 `package-lock.json` 與本次全新 `npm ci` 的實際檔案為準。
 
 | 元件／來源 | 適用文字 | 倉庫內完整授權 |
 | --- | --- | --- |
@@ -18,7 +18,7 @@
 
 掃描影像空白修正另外保留鎖定套件內 4 份解碼器授權全文，逐位元複製，並納入建置後 `/licenses`。`scripts/pdf-worker.mjs` 將上游 Worker 的動態解碼器載入改成建置時靜態匯入；解碼器內容未修改，不需要外部下載或 WASM 編譯。這是建置轉接，不宣稱原封不動散布整份 Worker。
 
-`scripts/build.mjs` 會將上述元件的授權、自有程式 MIT 文字及 esbuild 產生的 `THIRD-PARTY-NOTICES.txt` 放進 `dist/licenses/`、`dist/documents.json`。Worker 的 `/licenses` 可讀取全文，`npm test` 會核對建置後路由包含這些完整文字。依賴本身與產物不提交至本倉庫；本次只發布來源與合成 fixtures。開發／測試工具沒有打包進閱讀器。
+`scripts/build.mjs` 會將上述元件的授權、自有程式的 MITNC-1.0 授權全文及 esbuild 產生的 `THIRD-PARTY-NOTICES.txt` 放進 `dist/licenses/`、`dist/documents.json`。Worker 的 `/licenses` 可讀取全文，`npm test` 會核對建置後路由包含這些完整文字。依賴本身與產物不提交至本倉庫；本次只發布來源與合成 fixtures。開發／測試工具沒有打包進閱讀器。
 
 `content-type` 授權補自[上游 LICENSE](https://github.com/jshttp/content-type/blob/v1.0.5/LICENSE)，對應 bundle 保留的 2015 Douglas Christopher Wilson 版權聲明；未將該 tag 推定為 MCP 內嵌版本。
 

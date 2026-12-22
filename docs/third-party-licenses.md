@@ -13,6 +13,17 @@
 | MCP client／core／server `2.4.0`、node `2.1.2`、ext-apps `2.0.4` | 所附 Apache-2.0 遷移說明及未取得重新授權同意之 MIT 貢獻 | [client](../licenses/MCP-CLIENT-LICENSE)、[core](../licenses/MCP-CORE-LICENSE)、[server](../licenses/MCP-SERVER-LICENSE)、[node](../licenses/MCP-NODE-LICENSE)、[ext-apps](../licenses/MCP-EXT-APPS-LICENSE) |
 | Zod `4.6.7` | MIT | [ZOD-LICENSE](../licenses/ZOD-LICENSE) |
 | MCP 預打包程式中的 `content-type` | MIT；上游 bundle 的 notices 未標示獨立版本 | [CONTENT-TYPE-LICENSE](../licenses/CONTENT-TYPE-LICENSE) |
+| `markdown-it@15.0.3` | MIT | [MARKDOWN-IT-LICENSE](../licenses/MARKDOWN-IT-LICENSE) |
+| `katex@0.19.1` | MIT | [KATEX-LICENSE](../licenses/KATEX-LICENSE) |
+| `highlight.js@11.12.0` | BSD-3-Clause | [HIGHLIGHT-LICENSE](../licenses/HIGHLIGHT-LICENSE) |
+| `dompurify@3.4.17` | 套件標示 MPL-2.0 或 Apache-2.0，隨附 Apache-2.0 全文 | [DOMPURIFY-LICENSE](../licenses/DOMPURIFY-LICENSE) |
+| `entities@8.1.0` | BSD-2-Clause | [ENTITIES-LICENSE](../licenses/ENTITIES-LICENSE) |
+| `linkify-it@6.1.0` | MIT | [LINKIFY-IT-LICENSE](../licenses/LINKIFY-IT-LICENSE) |
+| `mdurl@2.1.0` | MIT | [MDURL-LICENSE](../licenses/MDURL-LICENSE) |
+| `punycode.js@2.3.1` | MIT | [PUNYCODE-LICENSE](../licenses/PUNYCODE-LICENSE) |
+| `uc.micro@3.0.0` | MIT | [UC-MICRO-LICENSE](../licenses/UC-MICRO-LICENSE) |
+
+文章排版相關的九份授權取自鎖定版本，建置時一併收錄於 `/licenses`。
 
 原有 10 份授權與本次安裝的對應套件檔案逐位元相同，未修改。MCP ext-apps 的套件 metadata／鎖檔仍標示 MIT，但隨附 LICENSE 含遷移說明；此處保留完整原文，不用單一標籤取代。
 

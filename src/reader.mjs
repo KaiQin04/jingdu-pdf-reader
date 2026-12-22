@@ -8,10 +8,13 @@ import { SEARCH_WORKER_SOURCE } from './search-engine.mjs';
 import { AnnotationStore, ANNOTATION_COLORS, normalizePageRect } from './annotations.mjs';
 import { createI18n } from './i18n.mjs';
 import { preparePdfText, pdfItemsText, canSharePdfText, sendPdfText, AutomaticPdfTextShare } from './chat-context.mjs';
+import { createViewScope } from './view-scope.mjs';
+export function mountPdfReader({root=globalThis.document,host=null,managed=false,preferences={}}={}){
+const scope=createViewScope(root,host),document=scope.document,window=scope.window;
 const i18n = createI18n();
 const automaticShare = new AutomaticPdfTextShare();
 const $ = id => document.getElementById(id);
-const state = { epoch:0, pdf:null, task:null, worker:null, rawWorker:null, workerUrl:null, render:null, textLayer:null, page:null, pageNumber:1, scale:1, busy:false, name:'', cache:new PageTextCache(), range:null, searching:false, searchCancel:false, searchNext:1, searchQuery:'', searchCount:0, selection:'', selectionPage:0, selectionRects:[], selectionTruncated:false, views:new Map(), mode:'continuous', crop:0, other:1, history:[], layout:null, fitWidth:true, scrollVersion:0, programScroll:null, pendingPage:null, notes:null, tab:'search', thumbStart:1, outlineLoaded:false, searchWorker:null, searchWorkerUrl:null, searchRequest:0, exportData:null, pendingAction:null, chatPreview:null, chatAbort:null, chatSequence:0, chatSending:false, chatSent:false, chatAutoEnabled:true, chatAutoEligible:false };
+const state = { epoch:0, pdf:null, task:null, worker:null, rawWorker:null, workerUrl:null, render:null, textLayer:null, page:null, pageNumber:1, scale:1, busy:false, name:'', cache:new PageTextCache(), range:null, searching:false, searchCancel:false, searchNext:1, searchQuery:'', searchCount:0, selection:'', selectionPage:0, selectionRects:[], selectionTruncated:false, views:new Map(), mode:'continuous', crop:0, other:1, history:[], layout:null, fitWidth:true, scrollVersion:0, programScroll:null, pendingPage:null, notes:null, tab:'search', thumbStart:1, outlineLoaded:false, searchWorker:null, searchWorkerUrl:null, searchRequest:0, exportData:null, pendingAction:null, chatPreview:null, chatAbort:null, chatSequence:0, chatSending:false, chatSent:false, chatAutoEnabled:preferences.autoShare!==false, chatAutoEligible:false };
 const ERRORS = { EMPTY:'errorEmpty', SIZE:'errorSize', RANGE:'errorRange', HEADER:'errorHeader', PAGES:'errorPages', PASSWORD:'errorPassword', TEXT:'errorText', TIMEOUT:'errorTimeout', WORKER:'errorWorker', INVALID:'errorInvalid' };
 function status(message, error=false) { if(typeof message==='string'){i18n.clearText($('status'));$('status').textContent=message;}else i18n.text($('status'),message); $('status').dataset.error=String(error); }
 function controls() {
@@ -163,7 +166,7 @@ $('viewport').addEventListener('scroll',()=>{
  const n=state.layout.pageAt(top);if(n!==state.pageNumber&&!state.searching)void renderPage(n,state.scale,{scroll:true});
 });
 let resizeTimer,observedWidth=0,observedHeight=0;
-new ResizeObserver(entries=>{const {width,height}=entries[0]?.contentRect??{};if(!width||!height)return;const widthChanged=Math.abs(width-observedWidth)>=1,heightChanged=Math.abs(height-observedHeight)>=1;if(!widthChanged&&!heightChanged)return;observedWidth=width;observedHeight=height;clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(state.pdf&&state.mode==='continuous')void renderPage(state.layout?.pageAt($('viewport').scrollTop)??state.pageNumber,state.scale,{preserve:true,fit:state.fitWidth&&widthChanged});},100);}).observe($('viewport'));
+const resizeObserver=new ResizeObserver(entries=>{const {width,height}=entries[0]?.contentRect??{};if(!width||!height)return;const widthChanged=Math.abs(width-observedWidth)>=1,heightChanged=Math.abs(height-observedHeight)>=1;if(!widthChanged&&!heightChanged)return;observedWidth=width;observedHeight=height;clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(state.pdf&&state.mode==='continuous')void renderPage(state.layout?.pageAt($('viewport').scrollTop)??state.pageNumber,state.scale,{preserve:true,fit:state.fitWidth&&widthChanged});},100);});resizeObserver.observe($('viewport'));
 
 async function openFile(file,approved=false){
   if(!approved&&(state.notes?.size||$('note-comment').value.trim())){requestDiscard(()=>void openFile(file,true));return;}
@@ -398,7 +401,7 @@ function maybeAutoShare(){
     }});
 }
 $('chat-auto').addEventListener('change',()=>{
-  state.chatAutoEnabled=$('chat-auto').checked;
+  state.chatAutoEnabled=$('chat-auto').checked;preferences.autoShare=state.chatAutoEnabled;
   if(!state.chatAutoEnabled){state.chatAutoEligible=false;const mayHaveSent=automaticShare.cancel();if(mayHaveSent&&state.chatPreview)state.chatSent=true;i18n.text($('chat-auto-status'),mayHaveSent?'autoUnconfirmed':'autoStopped');}
   else if(automaticShare.hasAttempted(state.pdf))i18n.text($('chat-auto-status'),'autoTried');
   updateChatControls();if(state.chatAutoEnabled)maybeAutoShare();
@@ -420,17 +423,17 @@ $('discard-export').addEventListener('click',()=>{$('discard-dialog').hidden=tru
 
 window.addEventListener('pagehide',()=>closeDocument(''));
 // Auto-sharing follows the visible session setting; raw PDFs and local notes stay out.
-let app=null;
+let app=scope.host;
 function updateHost(context){
-  if(context?.theme==='light'||context?.theme==='dark')applyDocumentTheme(context.theme);
+  if(context?.theme==='light'||context?.theme==='dark'){applyDocumentTheme(context.theme);document.documentElement.dataset.theme=context.theme;}
   for(const mode of ['inline','fullscreen'])$(mode).hidden=!context?.availableDisplayModes?.includes(mode)||context.displayMode===mode;
   updateExportButton();
   updateChatControls();
   maybeAutoShare();
   i18n.clearText($('host-status'));$('host-status').textContent=`MCP App · ${context?.displayMode??'inline'}`;
 }
-if(window.parent!==window && !document.documentElement.hasAttribute('data-local')){
-  app=new App({name:'Jingdu PDF Reader',version:'0.2.0'},{availableDisplayModes:['inline','fullscreen']},{autoResize:false});
+if(!managed&&globalThis.window.parent!==globalThis.window && !document.documentElement.hasAttribute('data-local')){
+  app=new App({name:'Jingdu PDF Reader',version:'0.4.0'},{availableDisplayModes:['inline','fullscreen']},{autoResize:false});
   app.ontoolresult=()=>{};app.onhostcontextchanged=context=>updateHost({...app.getHostContext(),...context});
   app.onteardown=async()=>{closeDocument('');return {};};
   app.connect(undefined,{timeout:5000}).then(()=>updateHost(app.getHostContext())).catch(()=>{i18n.text($('host-status'),'hostUnavailable');});
@@ -447,3 +450,7 @@ $('language').addEventListener('change',()=>{$('language').value=i18n.setLanguag
 // Non-sensitive readiness marker distinguishes UI loading from file selection.
 document.documentElement.dataset.readerReady="true";
 status(i18n.message('readerReady'));
+
+return {hostChanged(){if(scope.active&&app)updateHost(app.getHostContext());},hasContent:()=>!!(state.task||state.busy||state.pdf||state.notes?.size||$('note-comment').value.trim()),dispose(){if(!scope.active)return;closeDocument('');clearTimeout(resizeTimer);resizeObserver.disconnect();scope.dispose();}};
+}
+if(!globalThis.document.documentElement.hasAttribute('data-workspace')) mountPdfReader();

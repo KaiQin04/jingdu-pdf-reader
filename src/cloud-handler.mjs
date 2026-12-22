@@ -1,9 +1,11 @@
 import { createMcpHandler, isLegacyRequest, WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/server';
-import { createReaderServer, RESOURCE, VERSION } from './mcp-definition.mjs';
+import { createReaderServer, RESOURCE, ARTICLE_RESOURCE, LEGACY_ARTICLE_RESOURCE, WORKSPACE_RESOURCE, VERSION } from './mcp-definition.mjs';
+
+import { MCP_BODY_LIMIT, validateArticle } from './article-policy.mjs';
 
 import { ICON_DATA_URI, ICONS } from './brand.mjs';
 
-const BODY_LIMIT=32768, MAX_DEPTH=16, REQUEST_MS=10000, MAX_RESPONSE=9*1024*1024;
+const BODY_LIMIT=MCP_BODY_LIMIT, MAX_DEPTH=16, REQUEST_MS=10000, MAX_RESPONSE=9*1024*1024;
 const REVISION_KEY='io.modelcontextprotocol/protocolVersion';
 const COMMON_HEADERS={
   'Cache-Control':'private, no-store', 'X-Content-Type-Options':'nosniff',
@@ -52,35 +54,40 @@ function parseBody(raw){
   if(body.params!==undefined&&!plain(body.params))throw new Error('JSON');
   const params=body.params??{};
   if(body.method==='tools/call'){
-    if(params.name!=='open_pdf_reader'||!plain(params.arguments)||Object.keys(params.arguments).length!==0)throw new Error('JSON');
+    if(!plain(params.arguments))throw new Error('JSON');
+    if(['open_pdf_reader','open_article_workspace'].includes(params.name)){if(Object.keys(params.arguments).length!==0)throw new Error('JSON');}
+    else if(params.name==='open_article_reader'){if(!validateArticle(params.arguments))throw new Error('JSON');}
+    else throw new Error('JSON');
     if(Object.keys(params).some(k=>!['name','arguments','_meta'].includes(k)))throw new Error('JSON');
   }else if(body.method==='resources/read'){
-    if(params.uri!==RESOURCE||Object.keys(params).some(k=>!['uri','_meta'].includes(k)))throw new Error('JSON');
+    if(![RESOURCE,ARTICLE_RESOURCE,LEGACY_ARTICLE_RESOURCE,WORKSPACE_RESOURCE].includes(params.uri)||Object.keys(params).some(k=>!['uri','_meta'].includes(k)))throw new Error('JSON');
   }else if(['tools/list','resources/list','resources/templates/list','server/discover','ping','notifications/initialized'].includes(body.method)){
     if(Object.keys(params).some(k=>k!=='_meta'))throw new Error('JSON');
   }
+  if(!(body.method==='tools/call'&&params.name==='open_article_reader')&&new TextEncoder().encode(raw).length>32768)throw new Error('SIZE');
   return body;
 }
 
-export function createCloudWorker({html,csp,documents={}}){
-  const readerHtml=html.replace(/<html lang="(en|zh-Hant)">/,'<html lang="$1" data-local>');
+export function createCloudWorker({html,csp,articleHtml='',articleCsp=csp,workspaceHtml='',documents={}}){
+  const readerHtml=html.replace(/<html\b/,'<html data-local');
+  const localArticleHtml=articleHtml.replace(/<html\b/,'<html data-local');
   const shell='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jingdu PDF Reader</title><link rel="icon" type="image/png" href="'+ICON_DATA_URI+'"><style>html,body,iframe{margin:0;width:100%;height:100%;border:0;display:block}</style><iframe title="Jingdu PDF Reader" sandbox="allow-scripts" src="/reader"></iframe></html>';
   let active=0;
   return {async fetch(request,env){
-    // Anonymous fixed-content service: never read identity, cookies or authorization.
+    // Stateless service: never read identity, cookies or authorization; article input is returned only to its caller.
     const expected=siteOrigin(env),publicOrigin=siteOrigin(env,'PDF_READER_PUBLIC_ORIGIN');
     if(!expected||(env?.PDF_READER_PUBLIC_ORIGIN!==undefined&&!publicOrigin))return reply(503,'Site origin is not configured');
     const url=new URL(request.url);
     if(url.origin!==expected&&url.origin!==publicOrigin)return reply(403,'Invalid host');
-    if(url.search||!['/','/reader','/mcp',...Object.keys(documents)].includes(url.pathname))return reply(404,'Not found');
+    if(url.search||!['/','/reader','/article','/mcp',...Object.keys(documents)].includes(url.pathname))return reply(404,'Not found');
     if(Object.hasOwn(documents,url.pathname)){
       if(!['GET','HEAD'].includes(request.method))return reply(405,'Method not allowed');
       return new Response(request.method==='HEAD'?null:documents[url.pathname],{headers:{...COMMON_HEADERS,'Content-Type':'text/plain; charset=utf-8','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'; sandbox"}});
     }
     if(url.pathname!=='/mcp'){
       if(!['GET','HEAD'].includes(request.method))return reply(405,'Method not allowed');
-      const policy=url.pathname==='/'?"default-src 'none'; frame-src 'self'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'":csp+"; sandbox allow-scripts; frame-ancestors 'self'";
-      return new Response(request.method==='HEAD'?null:(url.pathname==='/'?shell:readerHtml),{headers:{...COMMON_HEADERS,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':policy}});
+      const policy=url.pathname==='/'?"default-src 'none'; frame-src 'self'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'":(url.pathname==='/article'?articleCsp:csp)+"; sandbox allow-scripts; frame-ancestors 'self'";
+      return new Response(request.method==='HEAD'?null:(url.pathname==='/'?shell:url.pathname==='/article'?localArticleHtml:readerHtml),{headers:{...COMMON_HEADERS,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':policy}});
     }
     if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{...COMMON_HEADERS,'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type, Accept, MCP-Protocol-Version, MCP-Method, MCP-Name','Access-Control-Max-Age':'600'}});
     if(request.method!=='POST')return reply(405,'Only POST is supported');
@@ -99,11 +106,11 @@ export function createCloudWorker({html,csp,documents={}}){
       let response;
       const operation=(async()=>{
         if(await isLegacyRequest(request,body,{maxRequestBodySize:BODY_LIMIT})){
-          server=createReaderServer(html);
+          server=createReaderServer(html,articleHtml,workspaceHtml);
           transport=new WebStandardStreamableHTTPServerTransport({sessionIdGenerator:undefined,enableJsonResponse:true,maxRequestBodySize:BODY_LIMIT});
           await server.connect(transport);response=await transport.handleRequest(request,{parsedBody:body});
         }else{
-          handler=createMcpHandler(()=>createReaderServer(html),{legacy:'reject',maxRequestBodySize:BODY_LIMIT,maxSubscriptions:0,onerror:()=>{}});
+          handler=createMcpHandler(()=>createReaderServer(html,articleHtml,workspaceHtml),{legacy:'reject',maxRequestBodySize:BODY_LIMIT,maxSubscriptions:0,onerror:()=>{}});
           response=await handler.fetch(request,{parsedBody:body});
         }
         // Tools emit no progress and hold no subscriptions; fully consume before cleanup.

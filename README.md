@@ -1,14 +1,22 @@
-# Jingdu PDF Reader
+# Jingdu · PDF and article reader
 
-English | [繁體中文](README.zh-Hant.md)
+English | [繁體中文](README.zh-Hant.md) · [v0.4.0 release notes](docs/releases/v0.4.0.md)
 
-Jingdu is a PDF reader that sits next to your ChatGPT conversation. In a supported host, opening a PDF automatically shares its extracted text with ChatGPT, so you can read the original while you ask questions. To read locally without sharing, turn **Auto-share** off before opening the file. The app is currently in a trial phase. Its interface defaults to English; choose 繁體中文 from the Language control in the toolbar to switch. The language choice stays only in the current window.
+Read a paper or an article beside your ChatGPT conversation. In a supported sidebar, open **靜讀** and choose **開啟 PDF** (open a PDF) or **貼上文章** (paste an article). The workspace opens empty. Export annotations before switching modes because switching closes the current document.
 
-## How to use
+## Read an article
 
-1. Open 「PDF 閱讀器」 (PDF Reader) in a ChatGPT conversation where Jingdu is connected. Check **Auto-share text when I open a PDF** before selecting a file. It is on by default; turn it off for local reading.
-2. Open a PDF from your device.
-3. Wait for **ChatGPT accepted the text**, then ask your question in the conversation. You do not need to prepare a preview or press Send.
+1. Paste a title, source URL and body. Choose plain text or Markdown, then start reading. Markdown supports tables, highlighted code and math. Jingdu uses the supplied text and does not fetch the URL or load external images.
+2. Select a passage and preview the text. In a supported host, choose translation or explanation and read the answer in your conversation. Long selections split into parts of up to 12,000 UTF-16 code units. Each part requires a separate click.
+3. To read locally, use the standalone `/article` page on your deployment. Pasted content stays in memory until you close the article or reload the page. Host actions are unavailable there.
+
+A connected host can also pass the title, URL and text to `open_article_reader`. That content travels through the MCP service and may remain in the conversation. The service does not store it in a database. Each import accepts up to 100,000 UTF-16 code units of body text. Split longer articles into labeled sections.
+
+## Read a PDF
+
+1. Choose **開啟 PDF**. In a supported ChatGPT host, **Auto-share text when I open a PDF** is on by default. **Turn it off before opening the file for local reading.** The PDF toolbar offers English and Traditional Chinese.
+2. Open a PDF from your device. If you chose local reading, you can start reading immediately.
+3. If sharing is on, wait for **ChatGPT accepted the text**, then ask a question in the conversation.
 
 Only PDFs opened while auto-sharing is on are shared automatically. Turning it back on applies only to the next PDF you open; it never sends a file opened for local reading. Automatic sharing makes one attempt per file opening and does not retry after failure, rejection, cancellation or uncertain delivery. Turning it off during extraction stops preparation; a message that has started sending cannot be recalled. The setting resets to on in a new reader window.
 
@@ -26,7 +34,7 @@ Local standalone preview using a synthetic PDF, showing the English interface an
 
 ## ChatGPT sidebar entry
 
-The app declares both global-sidebar and conversation-side-panel entries, as described in the [official entrypoint reference](https://developers.openai.com/plugins/build/extensions#sidebar-apps). They require a connected app and a host that supports these extensions. Cloning this repository does not install or automatically pin the plugin. Appearance and automatic pinning have not been verified on another account; public end-to-end MCP access is also unconfirmed. See the [connection notes](docs/development.md#mcp).
+The single `open_article_workspace({})` tool declares both global-sidebar and conversation-side-panel entries, as described in the [official entrypoint reference](https://developers.openai.com/plugins/build/extensions#sidebar-apps). They require a connected app and a host that supports these extensions. The original `open_pdf_reader({})` tool remains available for direct calls. Cloning this repository does not install or automatically pin the plugin. Appearance and automatic pinning have not been verified on another account; public end-to-end MCP access is also unconfirmed. See the [connection notes](docs/development.md#mcp).
 
 ## Save before you leave
 
@@ -50,5 +58,5 @@ The site is hosted on Cloudflare, which may keep standard access logs and set se
 
 - [Try the standalone web reader](https://pdf.zhiweiqin.me)
 - [ChatGPT connection and development notes (Traditional Chinese)](docs/development.md)
-- [License](LICENSE)
+- [MITNC-1.0 license for original project code](LICENSE)
 - [Third-party licenses (Traditional Chinese)](docs/third-party-licenses.md)

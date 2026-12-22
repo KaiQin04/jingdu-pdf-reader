@@ -13,6 +13,6 @@ await writeFile(at('dist/server/index.js'),source);
 await writeFile(at('dist/.openai/hosting.json'),JSON.stringify(manifest,null,2)+'\n');
 const imports=Object.values(result.metafile.outputs).flatMap(output=>output.imports);
 if(imports.length)throw new Error('Worker must be self-contained');
-const report={version:'0.2.0',format:'Sites Worker ESM default.fetch',bytes:source.length,gzipBytes:gzipSync(source).length,sha256:createHash('sha256').update(source).digest('hex'),externalImports:imports,projectRegistered:!!manifest.project_id};
+const report={version:'0.4.0',format:'Sites Worker ESM default.fetch',bytes:source.length,gzipBytes:gzipSync(source).length,sha256:createHash('sha256').update(source).digest('hex'),externalImports:imports,projectRegistered:!!manifest.project_id};
 await writeFile(at('evidence/worker-build.json'),JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify(report));

@@ -67,9 +67,9 @@ test('body type, declared and streamed size, depth and batch are rejected',async
   for(const raw of ['x'.repeat(32769),'[{},{}]','['.repeat(18)+'0'+']'.repeat(18)]){
     const r=await worker.fetch(req('/mcp',{method:'POST',headers:{...auth,'Content-Type':'application/json'},body:raw}),env);assert.ok([400,413].includes(r.status));
   }
-  const stream=new ReadableStream({start(c){c.enqueue(new Uint8Array(20000));c.enqueue(new Uint8Array(20000));c.close();}});
+  const stream=new ReadableStream({start(c){c.enqueue(new Uint8Array(600000));c.enqueue(new Uint8Array(600000));c.close();}});
   assert.equal((await worker.fetch(req('/mcp',{method:'POST',headers:{...auth,'Content-Type':'application/json'},body:stream,duplex:'half'}),env)).status,413);
-  assert.equal((await worker.fetch(rpc('tools/list',{}, {headers:{'Content-Length':'40000'}}),env)).status,413);
+  assert.equal((await worker.fetch(rpc('tools/list',{}, {headers:{'Content-Length':'1048577'}}),env)).status,413);
 });
 test('Sites plain discovery is JSON and advertises the current MCP revision',async()=>{
   const r=await worker.fetch(rpc('server/discover'),env);assert.equal(r.status,200);assert.match(r.headers.get('Content-Type'),/application\/json/);
@@ -86,8 +86,8 @@ test('legacy initialize/list/call are stateless JSON with no session cookie',asy
   }
 });
 test('native sidebar/thread metadata and zero-input schema survive Worker bundling',async()=>{
-  const d=await(await worker.fetch(modern('tools/list'),env)).json();assert.equal(d.result.tools.length,1);const t=d.result.tools[0];
-  assert.equal(t.title,'PDF 閱讀器');assert.deepEqual(t._meta['openai/ui'].entrypoints,[{type:'global'},{type:'thread'}]);assert.equal(t.inputSchema.additionalProperties,false);assert.deepEqual(Object.keys(t.inputSchema.properties),[]);
+  const d=await(await worker.fetch(modern('tools/list'),env)).json();assert.equal(d.result.tools.length,3);const t=d.result.tools[0];
+  assert.equal(t.title,'PDF 閱讀器');assert.equal(t._meta['openai/ui'],undefined);const entries=d.result.tools.filter(tool=>tool._meta['openai/ui']?.entrypoints);assert.equal(entries.length,1);assert.equal(entries[0].title,'靜讀');assert.equal(t.inputSchema.additionalProperties,false);assert.deepEqual(Object.keys(t.inputSchema.properties),[]);
   const resource=await(await worker.fetch(modern('resources/read',{uri:RESOURCE}),env)).json();const item=resource.result.contents[0];assert.equal(item.mimeType,'text/html;profile=mcp-app');assert.deepEqual(item._meta.ui.csp.connectDomains,[]);assert.deepEqual(item._meta['openai/ui'].availableDisplayModes,['inline','fullscreen']);
 });
 test('PDF bytes, filenames, URLs, paths and arbitrary resource input never enter tools',async()=>{

@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-Hant-TW" data-theme="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><!--CSP--><title>靜讀 · 文章</title><link rel="icon" href="<!--ICON-URI-->"><style>/*STYLE*/</style></head>
+<body><main>
+<header class="toolbar"><strong id="brand" class="cp-type-subheading">靜讀 · 文章</strong><div class="controls">
+<button class="cp-btn cp-btn--quiet" id="new" type="button">貼上文章</button><button class="cp-btn cp-btn--quiet" id="smaller" type="button" aria-label="縮小字級">A−</button><button class="cp-btn cp-btn--quiet" id="larger" type="button" aria-label="放大字級">A+</button>
+<select id="theme" class="cp-input" aria-label="外觀"><option value="auto">跟隨系統</option><option value="light">白瓷</option><option value="dark">霽藍</option></select>
+<select id="language" class="cp-input" aria-label="Language"><option value="zh-Hant">繁體中文</option><option value="en">English</option></select>
+<button class="cp-btn cp-btn--quiet" id="fullscreen" type="button" hidden>全螢幕</button><button class="cp-btn cp-btn--quiet" id="inline" type="button" hidden>返回對話</button><button class="cp-btn cp-btn--quiet" id="close" type="button">關閉文章</button>
+</div></header>
+<p id="status" class="cp-type-small" role="status" aria-live="polite"></p>
+<section id="entry"><h1 id="entry-title" class="cp-type-title">把文章帶進靜讀</h1><p id="entry-help">請 ChatGPT 讀取指定分頁，再說「用靜讀開啟」。也可以貼上原文。</p>
+<div class="cp-field"><label class="cp-field__label" id="title-label" for="input-title">標題</label><input class="cp-input" id="input-title" maxlength="500"></div>
+<div class="cp-field"><label class="cp-field__label" id="url-label" for="input-url">來源網址</label><input class="cp-input" id="input-url" type="url" maxlength="2048" placeholder="https://…"></div>
+<div class="cp-field"><label class="cp-field__label" id="format-label" for="input-format">內容格式</label><select class="cp-input" id="input-format"><option value="text">純文字</option><option value="markdown">Markdown（含程式碼、公式）</option></select></div>
+<div class="cp-field entry-body"><label class="cp-field__label" id="text-label" for="input-text">正文</label><textarea class="cp-input" id="input-text" rows="10" maxlength="100000"></textarea></div>
+<p class="cp-type-small" id="entry-note">貼上的內容只留在目前視窗。</p><button class="cp-btn cp-btn--primary" id="read" type="button">開始閱讀</button></section>
+<div id="viewport" tabindex="0" hidden><article aria-labelledby="title"><p class="cp-type-small" id="scope"></p><h1 class="cp-type-title" id="title" dir="auto"></h1><div class="source-row"><span id="source" dir="ltr"></span><button class="cp-btn cp-btn--quiet" id="source-open" type="button" hidden>開啟原文</button></div><p class="cp-type-small" id="reading-hint"></p><p class="cp-type-small" id="media-note" hidden></p><div id="body" dir="auto"></div><p class="cp-type-small" id="end">閱讀完畢</p></article></div>
+<section id="selection-panel" aria-labelledby="selection-title" hidden>
+<div class="selection-heading"><h2 id="selection-title" class="cp-type-label">選取的原文</h2><button class="cp-btn cp-btn--quiet" id="selection-cancel" type="button">取消選取</button></div>
+<p id="part-preview-label" class="cp-type-small"></p><div class="selection-actions"><button class="cp-btn cp-btn--quiet" id="part-prev" type="button">上一段</button><button class="cp-btn cp-btn--quiet" id="part-next" type="button">下一段</button><button class="cp-btn cp-btn--quiet" id="batch-stop" type="button">停止分段傳送</button></div><p id="part-progress" role="status" class="cp-type-small"></p><p id="part-note" class="cp-type-small"></p><p id="selection-range" class="cp-type-small"></p><textarea id="selection-preview" class="cp-input" rows="3" readonly aria-labelledby="selection-title"></textarea>
+<p class="cp-type-small" id="selection-note"></p><div class="selection-actions"><button class="cp-btn cp-btn--primary" id="ask-translate" type="button">翻譯成繁中</button><button class="cp-btn cp-btn--secondary" id="ask-explain" type="button">解釋這段</button></div><p class="cp-type-small" id="selection-status" role="status" aria-live="polite"></p>
+</section>
+</main><script type="module">/*SCRIPT*/</script></body></html>

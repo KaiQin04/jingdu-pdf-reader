@@ -1,5 +1,12 @@
 # 更新紀錄
 
+## 0.4.0 — 2026-12-22
+
+- One sidebar workspace now opens PDFs or pasted articles. Direct PDF calls remain compatible.
+- Read Markdown, code, tables and math. Preview and send selected passages one part at a time for translation or explanation.
+- 整合 PDF 與文章側欄入口，沿用原本 PDF 工具。新增 Markdown、表格、程式碼與數學公式排版，選取後可預覽並逐段請 ChatGPT 翻譯或解釋。
+- [Release notes and upgrade instructions · 版本與升級說明](docs/releases/v0.4.0.md)
+
 ## 2026-10-31 — 預設自動分享文字
 
 - 支援的 ChatGPT 環境預設於開檔後，自動擷取並分享整份 PDF 的文字，不需另按預覽與傳送。開檔前顯示可關閉的設定及資料流說明；設定僅留在目前視窗，新視窗恢復開啟。

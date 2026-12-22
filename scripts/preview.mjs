@@ -1,7 +1,7 @@
 // Cloud preview adapter only. Not bundled into deployed Worker.
 import http from 'node:http';
 import worker from '../dist/server/index.js';
-const origin='https://jingdu-pdf-reader.qqqqqwz.chatgpt.site';
+const origin='https://preview.example';
 http.createServer(async(req,res)=>{
  try{
  const r=await worker.fetch(new Request(origin+req.url,{method:req.method,headers:req.headers,...(['GET','HEAD'].includes(req.method)?{}:{body:req,duplex:'half'})}),{PDF_READER_SITE_ORIGIN:origin});
